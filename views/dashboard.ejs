@@ -1,0 +1,228 @@
+<div class="page-header">
+    <div class="row align-items-center">
+        <div class="col">
+            <h1><i class="bi bi-speedometer2"></i> Dashboard</h1>
+        </div>
+        <div class="col-auto">
+            <span class="badge bg-info">
+                Đăng nhập as: <strong><%= currentUser.username %></strong> (<%= currentUser.role %>)
+            </span>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="card-title text-muted">Tổng sản phẩm</h5>
+                <h2 class="text-primary">
+                    <%= stats.totalProducts %>
+                </h2>
+                <small class="text-muted">Sản phẩm đang bán</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="card-title text-muted">Còn hàng</h5>
+                <h2 class="text-success">
+                    <%= stats.inStock %>
+                </h2>
+                <small class="text-muted">Sản phẩm trong kho</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="card-title text-muted">Sắp hết</h5>
+                <h2 class="text-warning">
+                    <%= stats.lowStock %>
+                </h2>
+                <small class="text-muted">< 5 cái</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="card-title text-muted">Hết hàng</h5>
+                <h2 class="text-danger">
+                    <%= stats.outOfStock %>
+                </h2>
+                <small class="text-muted">Cần nhập thêm</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Danh mục -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">
+                    <i class="bi bi-folder"></i> Danh mục sản phẩm
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <% categories.forEach(cat => { %>
+                        <div class="col-md-4 mb-3">
+                            <div class="card border-left-primary h-100">
+                                <div class="card-body">
+                                    <h6 class="card-title">
+                                        <%= cat.name %>
+                                    </h6>
+                                    <p class="card-text text-muted small">
+                                        <%= cat.description %>
+                                    </p>
+                                    <span class="badge bg-primary"><%= cat.productCount %> sản phẩm</span>
+                                </div>
+                            </div>
+                        </div>
+                        <% }); %>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Products -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="bi bi-bag"></i> Sản phẩm mới nhất
+                </h5>
+                <a href="/products" class="btn btn-sm btn-primary">Xem tất cả</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Tên sản phẩm</th>
+                            <th>Giá</th>
+                            <th>Tồn kho</th>
+                            <th>Trạng thái</th>
+                            <th>Ngày tạo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% recentProducts.forEach(product => { %>
+                            <tr>
+                                <td>
+                                    <a href="/products/<%= product.id %>">
+                                        <%= product.name %>
+                                    </a>
+                                </td>
+                                <td>
+                                    <%= product.formattedPrice %>
+                                </td>
+                                <td>
+                                    <%= product.quantity %>
+                                </td>
+                                <td>
+                                    <% 
+                                        let statusClass = 'in-stock';
+                                        if (product.quantity === 0) statusClass = 'out-of-stock';
+                                        else if (product.quantity < 5) statusClass = 'low-stock';
+                                    %>
+                                        <span class="inventory-status <%= statusClass %>">
+                                        <%= product.inventoryStatus %>
+                                    </span>
+                                </td>
+                                <td><small><%= new Date(product.createdAt).toLocaleDateString('vi-VN') %></small></td>
+                            </tr>
+                            <% }); %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Activity Logs -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">
+                    <i class="bi bi-clock-history"></i> Hoạt động gần đây
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Tổng thống kê</h6>
+                        <ul class="list-unstyled">
+                            <li class="mb-2">
+                                <span class="badge bg-success"><%= recentLogs.createCount %></span> Sản phẩm được tạo
+                            </li>
+                            <li class="mb-2">
+                                <span class="badge bg-info"><%= recentLogs.updateCount %></span> Lần cập nhật
+                            </li>
+                            <li class="mb-2">
+                                <span class="badge bg-danger"><%= recentLogs.deleteCount %></span> Lần xóa
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>10 hoạt động mới nhất</h6>
+                        <% if (recentLogs.recentActivity.length > 0) { %>
+                            <div class="small">
+                                <% recentLogs.recentActivity.forEach(log => { %>
+                                    <div class="mb-2 pb-2 border-bottom">
+                                        <strong><%= log.action %></strong> - Sản phẩm ID:
+                                        <%= log.productId.substring(0, 8) %>...
+                                            <br>
+                                            <small class="text-muted">
+                                            <%= new Date(log.time).toLocaleString('vi-VN') %>
+                                        </small>
+                                    </div>
+                                    <% }); %>
+                            </div>
+                            <% } else { %>
+                                <p class="text-muted">Chưa có hoạt động</p>
+                                <% } %>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Admin Info -->
+<% if (currentUser.role === 'admin') { %>
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="alert alert-info" role="alert">
+                <h6><i class="bi bi-shield-check"></i> Quyền Admin</h6>
+                <p class="mb-0">
+                    Bạn có quyền:
+                    <ul class="mb-0 mt-2">
+                        <li>Quản lý sản phẩm (CRUD)</li>
+                        <li>Quản lý danh mục (CRUD)</li>
+                        <li>Xem lịch sử hoạt động</li>
+                        <li>Xem thống kê hệ thống</li>
+                    </ul>
+                </p>
+            </div>
+        </div>
+    </div>
+    <% } else { %>
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="alert alert-info" role="alert">
+                    <h6><i class="bi bi-info-circle"></i> Quyền Staff</h6>
+                    <p class="mb-0">
+                        Bạn có thể: Xem danh sách sản phẩm, danh mục và chi tiết sản phẩm
+                    </p>
+                </div>
+            </div>
+        </div>
+        <% } %>

@@ -1,0 +1,122 @@
+<div class="page-header">
+    <h1>
+        <%= product.name %>
+    </h1>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-body text-center">
+                <% if (product.url_image) { %>
+                    <img src="<%= product.url_image %>" alt="<%= product.name %>" class="img-fluid" style="max-height: 400px; object-fit: cover;">
+                    <% } else { %>
+                        <div style="width: 100%; height: 400px; background: #f0f0f0; display: flex; align-items: center; justify-content: center;">
+                            <i class="bi bi-image" style="font-size: 100px; color: #ccc;"></i>
+                        </div>
+                        <% } %>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h2 class="card-title">
+                    <%= product.name %>
+                </h2>
+
+                <div class="mb-3">
+                    <h4 class="text-primary">
+                        <%= product.formattedPrice %>
+                    </h4>
+                </div>
+
+                <div class="mb-3">
+                    <h6>Trạng thái tồn kho</h6>
+                    <% 
+                        let statusClass = 'in-stock';
+                        if (product.quantity === 0) statusClass = 'out-of-stock';
+                        else if (product.quantity < 5) statusClass = 'low-stock';
+                    %>
+                        <span class="inventory-status <%= statusClass %>">
+                        <%= product.inventoryStatus %> - <%= product.quantity %> cái
+                    </span>
+                </div>
+
+                <div class="mb-3">
+                    <h6>Chi tiết</h6>
+                    <table class="table table-sm">
+                        <tr>
+                            <td><strong>Mã sản phẩm:</strong></td>
+                            <td><code><%= product.id %></code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Giá:</strong></td>
+                            <td>
+                                <%= product.formattedPrice %>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Tồn kho:</strong></td>
+                            <td>
+                                <%= product.quantity %>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Ngày tạo:</strong></td>
+                            <td>
+                                <%= new Date(product.createdAt).toLocaleDateString('vi-VN') %>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="mb-3">
+                    <h6>Hành động</h6>
+                    <a href="/products" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left"></i> Quay lại
+                    </a>
+                    <% if (isAdmin) { %>
+                        <a href="/products/<%= product.id %>/edit" class="btn btn-warning">
+                            <i class="bi bi-pencil"></i> Chỉnh sửa
+                        </a>
+                        <button class="btn btn-danger" onclick="deleteProduct('<%= product.id %>');">
+                            <i class="bi bi-trash"></i> Xóa
+                        </button>
+                        <% } %>
+                </div>
+
+                <% if (product.quantity === 0) { %>
+                    <div class="alert alert-danger" role="alert">
+                        <i class="bi bi-exclamation-triangle"></i> Sản phẩm đã hết hàng
+                    </div>
+                    <% } else if (product.quantity < 5) { %>
+                        <div class="alert alert-warning" role="alert">
+                            <i class="bi bi-exclamation-circle"></i> Sản phẩm sắp hết hàng (
+                            < 5 cái) </div>
+                                <% } %>
+                        </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function deleteProduct(productId) {
+            if (confirm('Bạn có chắc muốn xóa sản phẩm này?')) {
+                fetch('/products/' + productId, {
+                        method: 'DELETE'
+                    })
+                    .then(r => r.json())
+                    .then(data => {
+                        if (data.success) {
+                            alert(data.message);
+                            location.href = '/products';
+                        } else {
+                            alert('Lỗi: ' + data.message);
+                        }
+                    })
+                    .catch(e => alert('Lỗi: ' + e));
+            }
+        }
+    </script>
